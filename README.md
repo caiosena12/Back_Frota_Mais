@@ -4,7 +4,9 @@
 
 O **Frota+** é um sistema web de gestão financeira para caminhoneiros autônomos e pequenas frotas. A proposta é substituir o controle no papel e mostrar o lucro de cada viagem, considerando quilometragem, combustível, pedágios, receitas, despesas e manutenções.
 
-Este repositório contém a **API REST do back-end**. O front-end em Angular ainda não foi iniciado.
+Este repositório contém a **API REST do back-end**. O front-end em Angular fica em outro repositório e é publicado na Vercel.
+
+> **Homologação publicada (28/11/2026):** a API roda na Northflank, com banco no Neon e convites por e-mail pela Brevo, em `https://p01--frotamais-api-hml--hn7fxvh6c8pw.code.run`. Detalhes em [`docs/DEPLOY_NORTHFLANK.md`](docs/DEPLOY_NORTHFLANK.md). A produção real ainda não foi publicada.
 
 > **Projeto em desenvolvimento.** A API já cobre empresas, usuários, caminhões, motoristas, viagens, lançamentos, manutenções e indicadores financeiros. Dashboards e relatórios visuais dependem do front-end.
 
@@ -14,16 +16,18 @@ Este repositório contém a **API REST do back-end**. O front-end em Angular ain
 
 | Implementado | Planejado ou pendente |
 |---|---|
-| Registro de empresa com o primeiro usuário DONO; login com JWT | Front-end em Angular |
+| Registro de empresa com o primeiro usuário DONO; login com JWT | Integração do front publicado com a API de homologação (`FROTA_API_URL` na Vercel) |
 | Perfis DONO e MOTORISTA, com isolamento por empresa | Dashboards e relatórios visuais, exportação |
-| Caminhões com marca, eixos, inativação e exclusão lógica | Rate limit em login, registro e ativação |
-| Motoristas por convite de e-mail (24 h, reenvio e cancelamento), com vínculo aos caminhões | Publicação em produção (hospedagem, banco e SMTP a definir: [`docs/DEPLOYMENT_PRODUCTION.md`](docs/DEPLOYMENT_PRODUCTION.md)) |
+| Caminhões com marca, eixos, inativação e exclusão lógica | Produção real: banco próprio, domínio, chave SMTP nova e remetente de domínio ([`docs/DEPLOYMENT_PRODUCTION.md`](docs/DEPLOYMENT_PRODUCTION.md)) |
+| Motoristas por convite de e-mail (24 h, reenvio e cancelamento), com vínculo aos caminhões | Avaliação de LGPD |
 | Viagens: abertura (com abastecimentos anteriores), finalização, cancelamento, viagem histórica, motorista responsável | |
 | Abastecimentos de diesel e Arla (inclusive entre viagens e antes do primeiro frete), pedágios e despesas extras | |
 | Rentabilidade por frete, com fotografia financeira e auditoria das correções | |
 | Viagens canceladas no financeiro do mês do cancelamento, separadas dos fretes concluídos | |
 | Manutenções por caminhão e indicadores por período e por caminhão | |
 | Schema versionado (Flyway), CI e testes em banco exclusivo | |
+| Limite de tentativas (`429`) em login, registro e ativação; CORS por origem exata | |
+| Homologação publicada (Northflank + Neon + Brevo), com envio real de convite comprovado | |
 
 Os endpoints estão em [`docs/API.md`](docs/API.md).
 
@@ -32,12 +36,13 @@ Os endpoints estão em [`docs/API.md`](docs/API.md).
 | Tecnologia | Uso |
 |---|---|
 | **Java 21** e **Spring Boot 4.1.1** | API REST |
-| **Spring Data JPA** e **PostgreSQL 16** | Persistência |
+| **Spring Data JPA** e **PostgreSQL 16** (18 no Neon da homologação) | Persistência |
 | **Flyway** | Migrations do schema |
 | **Spring Security + JWT** | Autenticação e autorização |
 | **Spring Mail** | Convites por e-mail (SMTP opcional) |
 | **JUnit e MockMvc** | Testes automatizados |
 | **GitHub Actions** | Integração contínua |
+| **Docker**, **Northflank**, **Neon** e **Brevo** | Imagem, hospedagem, banco gerenciado e SMTP da homologação |
 
 ## 🏗️ Arquitetura
 
@@ -136,7 +141,7 @@ Os scripts `.sh` rodam no Git Bash, não no PowerShell.
 
 ### Codespaces (Bash)
 
-### 1. Crie a chave JWT
+#### 1. Crie a chave JWT
 
 Rode uma vez. Se o arquivo já existir, o comando não faz nada:
 
@@ -147,11 +152,11 @@ chmod 600 .frotamais-jwt.env
 
 O arquivo `.frotamais-jwt.env` é ignorado pelo Git. Nunca o publique.
 
-### 2. Prepare o banco de desenvolvimento
+#### 2. Prepare o banco de desenvolvimento
 
 Num banco **novo e vazio**, o Flyway cria tudo na primeira subida. Num banco `frotamais` criado antes do Flyway, siga **antes** o procedimento de adoção de [`docs/MIGRATIONS.md`](docs/MIGRATIONS.md). Sem isso, a API recusa a subida.
 
-### 3. Inicie a API
+#### 3. Inicie a API
 
 Em um terminal dedicado, sempre informando o banco (o perfil `dev` não tem banco padrão):
 
@@ -181,15 +186,10 @@ O banco começa vazio: as migrations montam o schema na primeira execução da s
 
 ### 2. Execute os testes
 
-```bash
-./mvnw test
-```
-
-Para rodar uma classe só:
-
-```bash
-./mvnw test -Dtest=SegurancaCaminhaoTest
-```
+| | Windows (PowerShell) | Codespaces (Bash) |
+|---|---|---|
+| Suíte completa e build | `.\mvnw.cmd clean verify` | `./mvnw clean verify` |
+| Uma classe | `.\mvnw.cmd test -Dtest=SegurancaCaminhaoTest` | `./mvnw test -Dtest=SegurancaCaminhaoTest` |
 
 Os testes precisam do PostgreSQL ligado, mas não da API em execução, de `JWT_SECRET` nem de SMTP (o envio de e-mail é capturado em memória).
 
@@ -210,6 +210,11 @@ A suíte nunca usa os bancos de desenvolvimento:
 - [`docs/API.md`](docs/API.md): endpoints, permissões e códigos de resposta.
 - [`docs/MIGRATIONS.md`](docs/MIGRATIONS.md): migrations e adoção do Flyway em bancos existentes.
 - [`docs/AMBIENTE_INTEGRACAO_FRONTEND.md`](docs/AMBIENTE_INTEGRACAO_FRONTEND.md): como subir a API para o front-end (banco isolado, proxy do Angular, acesso no Codespaces); coleção em [`docs/frotamais-api.http`](docs/frotamais-api.http).
+- [`docs/CONFIGURACAO_SMTP.md`](docs/CONFIGURACAO_SMTP.md): SMTP, provedores e teste do fluxo de motorista.
+- [`docs/DEPLOYMENT_PRODUCTION.md`](docs/DEPLOYMENT_PRODUCTION.md): deploy, variáveis, Flyway em produção, smoke test e registro de publicação.
+- [`docs/DEPLOY_NORTHFLANK.md`](docs/DEPLOY_NORTHFLANK.md): a homologação publicada (configuração, operação e verificação).
+- [`docs/PLANO_DEPLOY_VERCEL_CLOUD_RUN_NEON.md`](docs/PLANO_DEPLOY_VERCEL_CLOUD_RUN_NEON.md): plano de deploy anterior (Cloud Run), mantido como referência.
+- [`docs/RELEASE_HANDOFF.md`](docs/RELEASE_HANDOFF.md): contratos congelados e configuração para o front-end.
 - [`docs/CONTEXTO_FROTA_MAIS.md`](docs/CONTEXTO_FROTA_MAIS.md): contexto técnico, histórico, roadmap e pendências.
 
 ---
