@@ -221,7 +221,7 @@ ABASTECIMENTO, PEDAGIO, DESPESA_EXTRA.
 
 | O quê | Valor |
 |---|---|
-| URL base da API em produção | `https://<URL-DA-API>` (**pendente**: depende da hospedagem) |
+| URL base da API (homologação) | `https://p01--frotamais-api-hml--hn7fxvh6c8pw.code.run`, sem barra final. Na Vercel: `FROTA_API_URL` com esse valor e novo build (**pendente**). Produção real: a definir |
 | Origem do front-end | Informar ao back-end a origem https **exata** (ex.: `https://app.exemplo.com`, sem barra final), que vai em `CORS_ORIGENS_PERMITIDAS` |
 | Tela de ativação do convite | Informar a URL (a rota do front é `/ativar-conta`; ex.: `https://app.exemplo.com/ativar-conta`). O back-end envia `?token=...` nela, e a tela faz `POST /api/convites/ativacao` |
 | Cabeçalhos | `Authorization: Bearer ...` e `Content-Type: application/json`. Sem cookies (`withCredentials` desligado) |
@@ -231,6 +231,6 @@ ABASTECIMENTO, PEDAGIO, DESPESA_EXTRA.
 
 | Dependência | Situação |
 |---|---|
-| PostgreSQL de produção (16) | **Pendente**: banco exclusivo a provisionar |
-| SMTP | **Pendente** (credenciais): sem ele, cadastro e reenvio de convite respondem `503`. Guia e provedores: `docs/CONFIGURACAO_SMTP.md`. Em desenvolvimento, o fluxo completo funciona com a captura local |
-| Hospedagem com HTTPS | **Pendente**: provedor não definido |
+| PostgreSQL | Homologação: Neon (PostgreSQL 18.7). Produção real: **pendente** |
+| SMTP | Homologação: Brevo, com convite real entregue em 28/11/2026. Sem SMTP, cadastro e reenvio de convite respondem `503`. Guia: `docs/CONFIGURACAO_SMTP.md` |
+| Hospedagem com HTTPS | Homologação: Northflank (`docs/DEPLOY_NORTHFLANK.md`). Produção real: **pendente** |

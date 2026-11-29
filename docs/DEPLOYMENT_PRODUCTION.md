@@ -3,11 +3,11 @@
 Como publicar a API com segurança. Os contratos estão em
 [`RELEASE_HANDOFF.md`](RELEASE_HANDOFF.md).
 
-> **Situação em 25/11/2026: NÃO publicado.** A aplicação está pronta para
-> produção (build, testes, perfil `prod`, Dockerfile, CORS e health check), mas
-> faltam a hospedagem, o banco exclusivo de produção, o SMTP e a URL do
-> front-end. Esses itens dependem de conta, possível custo e decisão do
-> responsável (seção 8). A URL do Codespaces **não** é produção.
+> **Situação em 28/11/2026: homologação publicada na Northflank**, com o perfil
+> `prod`, o banco da branch de homologação do Neon e o SMTP da Brevo. Detalhes,
+> configuração e verificação em [`DEPLOY_NORTHFLANK.md`](DEPLOY_NORTHFLANK.md).
+> Produção real continua pendente (seção 8). A URL do Codespaces **não** é
+> produção.
 
 ## 1. Artefatos
 
@@ -35,7 +35,9 @@ Cadastre-as no painel de segredos da hospedagem, nunca em arquivo versionado.
 | `JWT_HORAS` | não | 1 a 24 (padrão 8) |
 | `EMAIL_REMETENTE`, `CONVITE_URL_ATIVACAO`, `CONVITE_VALIDADE_HORAS` | para convites | Sem eles, os convites respondem `503` |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH`, `SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE` | para convites | SMTP: guia e provedores em [`CONFIGURACAO_SMTP.md`](CONFIGURACAO_SMTP.md) |
+| `SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED` | recomendada | `true`: recusa conexão SMTP sem TLS |
 | `SMTP_TIMEOUT_MS` | não | Timeout do SMTP (padrão 10000) |
+| `SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE` | não | Máximo de conexões do pool (padrão do Hikari: 10). No Neon da homologação: `5` |
 | `FORWARD_HEADERS_STRATEGY` | não | `native` (padrão no prod): IP real pelo `X-Forwarded-For` só de proxies confiáveis. `none` sem proxy |
 | `SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES` | depende da hospedagem | Regex dos IPs do proxy, se ele não vier de rede privada |
 
@@ -62,7 +64,8 @@ check: `GET /actuator/health`.
 
 ## 4. Banco de produção e Flyway
 
-1. Banco **novo, vazio e exclusivo** (PostgreSQL 16), com usuário próprio e
+1. Banco **novo, vazio e exclusivo** (PostgreSQL 16 ou superior; a homologação
+   roda no 18.7 do Neon), com usuário próprio e
    backup automático habilitado na hospedagem.
 2. Na primeira subida, o Flyway aplica V1 a V12. O perfil `prod` fixa
    `clean-disabled=true` e `baseline-on-migrate=false`.
@@ -174,12 +177,17 @@ removidos com autorização): `frotamais_ensaio_prod`,
 
 ## 8. O que falta para publicar (bloqueios)
 
+Situação em 28/11/2026: os itens 1, 3 e 4 estão resolvidos para a homologação
+(Northflank, `https://front-frota-mais.vercel.app`, Brevo). O item 2 está
+resolvido só para a homologação (branch de homologação do Neon); a produção real
+precisa de banco próprio.
+
 | # | Item | Quem decide | Observação |
 |---|---|---|---|
-| 1 | **Provedor de hospedagem** com HTTPS e deploy por Docker ou por Git | Responsável | Nenhum provedor está configurado no repositório nem no ambiente. Qualquer PaaS que rode o `Dockerfile` serve. Confira o custo atual e os limites do plano gratuito antes de criar a conta: planos gratuitos costumam "dormir" sem uso e demorar a acordar, o que afeta uma apresentação |
-| 2 | **PostgreSQL de produção** exclusivo, com backup | Responsável | Pode ser o banco gerenciado do mesmo provedor. Confira a retenção e a expiração do plano gratuito |
-| 3 | **URL definitiva do front-end** | Equipe do front-end | Vai em `CORS_ORIGENS_PERMITIDAS` e define `CONVITE_URL_ATIVACAO` |
-| 4 | **SMTP** e remetente | Responsável | Sem ele, o fluxo de motorista (convite → ativação → login) não funciona: `503` |
+| 1 | **Provedor de hospedagem** com HTTPS e deploy por Docker ou por Git | Responsável | **Homologação: Northflank** ([`DEPLOY_NORTHFLANK.md`](DEPLOY_NORTHFLANK.md)). Planos gratuitos costumam "dormir" sem uso e demorar a acordar, o que afeta uma apresentação |
+| 2 | **PostgreSQL de produção** exclusivo, com backup | Responsável | **Homologação: Neon**, branch de homologação. Produção real: pendente |
+| 3 | **URL definitiva do front-end** | Equipe do front-end | `https://front-frota-mais.vercel.app`: vai em `CORS_ORIGENS_PERMITIDAS` e define `CONVITE_URL_ATIVACAO`. Falta configurar `FROTA_API_URL` na Vercel |
+| 4 | **SMTP** e remetente | Responsável | **Brevo**, envio real comprovado na homologação. Para produção: chave nova e remetente de domínio próprio |
 | 5 | **Rate limit** | — | Implementado na aplicação (em memória, por instância). Na hospedagem: conferir de onde vem o proxy (`SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES`) e usar o rate limit/WAF dela com mais de uma instância |
 | 6 | **Domínio próprio** (opcional) | Responsável | A URL padrão do provedor, com HTTPS, atende |
 
@@ -199,6 +207,7 @@ Com 1 e 2 disponíveis, o deploy leva: criar o serviço a partir do repositório
 
 ## 10. Registro de publicação
 
-| Data | Commit | URL da API | Origem CORS | Migrations | Responsável |
-|---|---|---|---|---|---|
-| (não publicado) | | | | | |
+| Data | Ambiente | Commit | URL da API | Origem CORS | Migrations | Responsável |
+|---|---|---|---|---|---|---|
+| 28/11/2026 | Homologação (Northflank + Neon) | `544a47b` | `https://p01--frotamais-api-hml--hn7fxvh6c8pw.code.run` | `https://front-frota-mais.vercel.app` | V1 a V12 (já aplicadas; nenhuma pendente) | caiosena12 |
+| (produção) | | | | | | |

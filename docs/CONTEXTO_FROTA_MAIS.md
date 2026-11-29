@@ -1,6 +1,6 @@
 # Contexto técnico e regras de negócio do Frota+
 
-**Última revisão:** 11/11/2026, branch `feat/evolucao-mvp-frota-mais` (seção 0.4). Revisões anteriores: 08/11/2026, branch `feat/viagens`; 02/11/2026, commit `bfd02ea`.
+**Última revisão:** 28/11/2026, deploy de homologação na Northflank (seção 0.6). Antes: 26/11/2026 (seção 0.5); 11/11/2026, branch `feat/evolucao-mvp-frota-mais` (seção 0.4). Revisões anteriores: 08/11/2026, branch `feat/viagens`; 02/11/2026, commit `bfd02ea`.
 **Repositório do back-end:** `https://github.com/caiosena12/Back_Frota_Mais` (no Codespaces: `/workspaces/Back_Frota_Mais`).
 
 ---
@@ -65,6 +65,18 @@ Prevalece sobre a seção 0.4 e trechos antigos onde houver diferença.
 - **Datas estritas:** `LocalDate` só aceita `AAAA-MM-DD`. Data com horário (ex.: `new Date().toISOString()`) passou a dar `400`; antes o horário era descartado e, com `Z`, o dia era tomado em UTC, gravando o lançamento no dia seguinte quando feito à noite.
 - **Limite de tentativas** (`429`) em login, registro e ativação, e **CORS** por `CORS_ORIGENS_PERMITIDAS` já existem (PR #5 e #6). Os trechos antigos que dizem o contrário são históricos.
 - **Verificação:** `.\mvnw.cmd clean verify` em 26/11/2026, no Windows: 348 testes em 49 classes, 0 falhas, 0 erros, 0 ignorados, BUILD SUCCESS, com Java 21, contra `frotamais_test_flyway` (após a correção da guarda do Flyway). Numa execução anterior, `ConcorrenciaViagemTest.manutencaoEExclusaoDoCaminhao_manutencaoNuncaEntraDepoisDaExclusao` falhou uma vez e passou nas 6 seguintes: instabilidade a investigar.
+
+### 0.6 Atualização de 28/11/2026: homologação publicada [IMPLEMENTADO]
+
+Prevalece sobre as seções 0.4 e 0.5 onde houver diferença. Registro completo: `docs/DEPLOY_NORTHFLANK.md`.
+
+- **API publicada (homologação)** na Northflank: serviço `frotamais-api-hml`, região South America East (Osasco), em `https://p01--frotamais-api-hml--hn7fxvh6c8pw.code.run`. Imagem do `Dockerfile` da raiz, commit `544a47b`, perfil `prod`. Nenhuma mudança de código foi necessária.
+- **Banco:** Neon, branch de homologação, PostgreSQL **18.7** (o ambiente local continua no 16), TLS `verify-full`, pool de 5 conexões. V1 a V12 já aplicadas; a `GuardaProducao` aprovou o banco na subida. O banco dessa branch se chama `frotamais_producao`: a produção real precisará de banco próprio, separado deste.
+- **SMTP (Brevo):** configurado com STARTTLS obrigatório. Convite real aceito pelo provedor e entregue na caixa de entrada em 28/11/2026. A ativação pelo front ainda não foi testada.
+- **CI desligado** no serviço: cada versão é publicada por um build manual com o SHA conferido.
+- **Front-end (Vercel):** `https://front-frota-mais.vercel.app` está no CORS e é a base do link de ativação (`/ativar-conta`), mas ainda chama `/api` no próprio domínio. Falta configurar `FROTA_API_URL` e refazer o build.
+- **Dados de teste na homologação:** só registros fictícios (empresas "Teste Integracao Front" e "Teste SMTP HML"). Credenciais apenas em `contexto-local/`.
+- **Pendências:** `FROTA_API_URL` na Vercel e teste da ativação pela tela; chave SMTP nova e remetente de domínio próprio antes de uso real; produção real (banco, domínio, LGPD).
 
 ---
 
@@ -853,6 +865,8 @@ As etapas são cumulativas. **Segurança, testes e validações evoluem junto co
 **Atualização de 11/11/2026:** as etapas 4 (migrations e CI), 5 (erros), 8 (vínculo motorista–caminhão) e 10 (manutenções) foram feitas na branch `feat/evolucao-mvp-frota-mais`, além do cancelamento, da auditoria de correções, do abastecimento entre viagens e de novos indicadores (seção 0.4). A etapa 7 deixou de existir: o e-mail é único em todo o sistema. A etapa 11 ganhou custo e lucro por km e consumo médio.
 
 **Atualização de 26/11/2026:** rate limit (`429`) e CORS (`CORS_ORIGENS_PERMITIDAS`) foram implementados (PR #5 e #6). Lacunas atuais: limite de tentativas em memória (por instância); troca de senha não invalida os tokens já emitidos (expiram em `JWT_HORAS`); hospedagem, banco de produção (`DB_NOME_PRODUCAO`) e SMTP de produção não definidos; `frotamais` do Codespaces ainda sem Flyway.
+
+**Atualização de 28/11/2026:** homologação publicada (Northflank + Neon + Brevo, seção 0.6). Continuam pendentes: produção real (banco próprio, domínio, chave SMTP nova e remetente de domínio), a integração do front publicado com a API (`FROTA_API_URL` na Vercel) e a avaliação de LGPD.
 
 **Lacunas técnicas conhecidas em 11/11/2026 (histórico):** sem rate limit em login, registro e ativação; CORS não configurado (depende do Angular, P13); `frotamais` do Codespaces ainda sem Flyway (`docs/MIGRATIONS.md`, exige autorização).
 

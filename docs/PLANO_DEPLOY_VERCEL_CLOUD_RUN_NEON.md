@@ -3,6 +3,11 @@
 Auditoria de viabilidade de 26/11/2026, feita sobre o `main` em `19d65be`. **Nenhum recurso
 foi criado, implantado ou contratado.**
 
+> **Atualização de 28/11/2026:** a API foi publicada na **Northflank**, não no Cloud Run.
+> Neon, Brevo e o CORS direto seguem este plano. O registro do deploy real está em
+> [`DEPLOY_NORTHFLANK.md`](DEPLOY_NORTHFLANK.md); as seções sobre Cloud Run e Secret
+> Manager ficam como referência.
+
 Este documento complementa `DEPLOYMENT_PRODUCTION.md`, que continua sendo a referência
 genérica de deploy, variáveis e smoke test. Aqui não há credenciais, URLs de conexão reais
 nem tokens.
