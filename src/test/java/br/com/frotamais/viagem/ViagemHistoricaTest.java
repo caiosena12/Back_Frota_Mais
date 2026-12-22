@@ -79,7 +79,7 @@ class ViagemHistoricaTest extends ApiViagemTeste {
         c.put("abastecimentos", List.of(
                 corpo("tipo", "DIESEL", "data", "2025-03-10", "quilometragem", 150000, "litros", "100", "valorTotal", "650.00"),
                 corpo("tipo", "ARLA", "data", "2025-03-11", "quilometragem", 150000, "litros", "20", "valorTotal", "60.00")));
-        c.put("pedagios", List.of(corpo("data", "2025-03-11", "valor", "40.00")));
+        c.put("pedagios", List.of(corpo("praca", "Praça Teste", "data", "2025-03-11", "valor", "40.00")));
         c.put("despesasExtras", List.of(corpo("descricao", "Lavagem", "data", "2025-03-12", "valor", "50.00")));
         JsonNode v = cadastrar(c, 201);
 
@@ -108,7 +108,7 @@ class ViagemHistoricaTest extends ApiViagemTeste {
         assertEquals(fotografiaAnterior, buscarViagem(token, anterior).get("rentabilidade"));
         // E o frete histórico não aceita lançamentos novos, como qualquer finalizado.
         chamar(POST(VIAGENS + "/" + v.get("id").asLong() + "/pedagios"), token,
-                corpo("data", "2025-03-11", "valor", "1.00"), 409);
+                corpo("praca", "Praça Teste", "data", "2025-03-11", "valor", "1.00"), 409);
     }
 
     @Test
@@ -215,7 +215,7 @@ class ViagemHistoricaTest extends ApiViagemTeste {
 
         // Lançamentos: data fora do período, diesel implausível, acima do tanque, valor zero.
         for (Map<String, Object> extra : List.of(
-                Map.<String, Object>of("pedagios", List.of(corpo("data", "2025-03-13", "valor", "10.00"))),
+                Map.<String, Object>of("pedagios", List.of(corpo("praca", "Praça Teste", "data", "2025-03-13", "valor", "10.00"))),
                 Map.<String, Object>of("abastecimentos", List.of(
                         corpo("tipo", "DIESEL", "data", "2025-03-10", "quilometragem", 150000, "litros", "500", "valorTotal", "0.01"))),
                 Map.<String, Object>of("abastecimentos", List.of(

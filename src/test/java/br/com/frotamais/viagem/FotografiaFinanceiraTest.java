@@ -163,7 +163,7 @@ class FotografiaFinanceiraTest extends ApiViagemTeste {
 
         doReturn(APERTADOS).when(politica).limites();
         chamar(PUT(VIAGENS + "/" + a + "/pedagios/" + pedagioA), token,
-                corpo("data", "2025-03-01", "valor", "20.00"), 200);
+                corpo("praca", "Praça Teste", "data", "2025-03-01", "valor", "20.00"), 200);
 
         JsonNode novoA = rentabilidade(a);
         // Mesma referência de preço (não foi reavaliada)...

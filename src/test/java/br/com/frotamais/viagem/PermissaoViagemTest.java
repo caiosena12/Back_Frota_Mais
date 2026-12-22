@@ -27,7 +27,7 @@ class PermissaoViagemTest extends ApiViagemTeste {
         chamar(GET(VIAGENS + "/1"), null, null, 401);
         chamar(GET(VIAGENS + "/indicadores"), null, null, 401);
         chamar(POST(VIAGENS), null, corpo("caminhaoId", 1, "dataInicio", "2025-06-01", "kmInicialVazio", 0), 401);
-        chamar(POST(VIAGENS + "/1/pedagios"), null, corpo("data", "2025-06-01", "valor", "1.00"), 401);
+        chamar(POST(VIAGENS + "/1/pedagios"), null, corpo("praca", "Praça Teste", "data", "2025-06-01", "valor", "1.00"), 401);
         chamar(GET(VIAGENS), "token-invalido", null, 401);
     }
 
@@ -47,8 +47,8 @@ class PermissaoViagemTest extends ApiViagemTeste {
                 "consumoMedioCarregado", "2.50"), 404);
         chamar(POST(url + "/abastecimentos"), token, corpo("tipo", "DIESEL", "data", "2025-06-01",
                 "quilometragem", 150000, "litros", "1", "valorTotal", "1.00"), 404);
-        chamar(POST(url + "/pedagios"), token, corpo("data", "2025-06-01", "valor", "1.00"), 404);
-        chamar(PUT(url + "/pedagios/" + pedagio), token, corpo("data", "2025-06-01", "valor", "1.00"), 404);
+        chamar(POST(url + "/pedagios"), token, corpo("praca", "Praça Teste", "data", "2025-06-01", "valor", "1.00"), 404);
+        chamar(PUT(url + "/pedagios/" + pedagio), token, corpo("praca", "Praça Teste", "data", "2025-06-01", "valor", "1.00"), 404);
         chamar(DELETE(url + "/pedagios/" + pedagio), token, null, 404);
         chamar(POST(url + "/despesas-extras"), token, corpo("descricao", "x", "data", "2025-06-01",
                 "valor", "1.00"), 404);

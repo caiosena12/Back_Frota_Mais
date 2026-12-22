@@ -280,7 +280,7 @@ class QuilometragemAbastecimentoTest extends ApiViagemTeste {
     void motoristaVinculadoLancaComQuilometragemSemVerValoresFinanceiros() throws Exception {
         Motorista m = criarMotorista(dono, caminhaoId);
         chamar(POST(url + "/abastecimentos"), m.token(), abastecimento("DIESEL", "2025-06-02", 150300, "100", "600.00"), 201);
-        chamar(POST(url + "/pedagios"), m.token(), corpo("data", "2025-06-02", "valor", "45.90"), 201);
+        chamar(POST(url + "/pedagios"), m.token(), corpo("praca", "Praça Teste", "data", "2025-06-02", "valor", "45.90"), 201);
         chamar(POST(url + "/despesas-extras"), m.token(),
                 corpo("descricao", "Alimentação", "data", "2025-06-02", "valor", "38.50"), 201);
 
@@ -298,7 +298,7 @@ class QuilometragemAbastecimentoTest extends ApiViagemTeste {
         Motorista m = criarMotorista(dono, caminhaoId);
         Map<String, Object> c = abastecimento("DIESEL", "2025-06-02", 1100, "100", "600.00");
         chamar(POST(VIAGENS + "/" + outraViagem + "/abastecimentos"), m.token(), c, 404);
-        chamar(POST(VIAGENS + "/" + outraViagem + "/pedagios"), m.token(), corpo("data", "2025-06-02", "valor", "10.00"), 404);
+        chamar(POST(VIAGENS + "/" + outraViagem + "/pedagios"), m.token(), corpo("praca", "Praça Teste", "data", "2025-06-02", "valor", "10.00"), 404);
 
         String outraEmpresa = registrar().token();
         chamar(POST(url + "/abastecimentos"), outraEmpresa, c, 404);
@@ -312,12 +312,13 @@ class QuilometragemAbastecimentoTest extends ApiViagemTeste {
 
     @Test
     void pedagioEDespesaExtraSaoGravadosEConsultados() throws Exception {
-        JsonNode p = chamar(POST(url + "/pedagios"), dono, corpo("data", "2025-06-02", "valor", "45.90"), 201);
+        JsonNode p = chamar(POST(url + "/pedagios"), dono, corpo("praca", "Praça Teste", "data", "2025-06-02", "valor", "45.90"), 201);
         JsonNode livre = chamar(POST(url + "/despesas-extras"), dono,
                 corpo("descricao", "Lavagem e lona", "data", "2025-06-02", "valor", "120.00"), 201);
         JsonNode alimentacao = chamar(POST(url + "/despesas-extras"), dono,
                 corpo("descricao", "Alimentação do motorista", "data", "2025-06-02", "valor", "38.50"), 201);
-        assertEquals(Map.of("id", 1, "data", 1, "valor", 1).keySet(),
+        // Contratos 1.3: a praça faz parte da resposta do pedágio.
+        assertEquals(Map.of("id", 1, "praca", 1, "data", 1, "valor", 1).keySet(),
                 objectMapper.convertValue(p, Map.class).keySet());
 
         Map<String, Object> linhaP = linha("despesas_viagem", p.get("id").asLong());

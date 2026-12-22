@@ -89,7 +89,9 @@ public class LancamentoService {
 
     public PedagioResponse adicionarPedagio(Long viagemId, PedagioRequest req) {
         Viagem v = viagemParaIncluir(viagemId, req.data(), false);
+        String praca = RegrasLancamento.validarPedagio(req, true);
         Despesa d = novaDespesa(v, TipoDespesa.PEDAGIO);
+        d.setPraca(praca);
         d.setData(req.data());
         d.setValor(req.valor());
         despesas.save(d);
@@ -100,7 +102,10 @@ public class LancamentoService {
     public PedagioResponse atualizarPedagio(Long viagemId, Long id, PedagioRequest req) {
         Viagem v = viagemParaLancar(viagemId, req.data(), false);
         Despesa d = despesa(v, id, TipoDespesa.PEDAGIO);
+        // Só um pedágio antigo, gravado sem praça, pode continuar sem ela.
+        String praca = RegrasLancamento.validarPedagio(req, d.getPraca() != null);
         Map<String, String> antes = AuditoriaViagem.campos(d);
+        d.setPraca(praca);
         d.setData(req.data());
         d.setValor(req.valor());
         reconsolidarSeEncerrada(v, AlteracaoViagem.Entidade.PEDAGIO, d, antes);

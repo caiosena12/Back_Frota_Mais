@@ -254,7 +254,7 @@ class ViagemFluxoTest extends ApiViagemTeste {
         assertEquals("Lavagem", extra.get("descricao").asString());
 
         // Correção de um pedágio.
-        chamar(PUT(VIAGENS + "/" + id + "/pedagios/" + p1), token, corpo("data", "2025-03-03", "valor", "15.00"), 200);
+        chamar(PUT(VIAGENS + "/" + id + "/pedagios/" + p1), token, corpo("praca", "Praça Teste", "data", "2025-03-03", "valor", "15.00"), 200);
         // Exclusão permitida com a viagem em andamento.
         long p3 = pedagio(token, id, "2025-03-03", "99.99").get("id").asLong();
         chamar(DELETE(VIAGENS + "/" + id + "/pedagios/" + p3), token, null, 204);

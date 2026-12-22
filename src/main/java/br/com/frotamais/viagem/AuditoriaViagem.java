@@ -107,6 +107,8 @@ public class AuditoriaViagem {
         Map<String, String> c = new LinkedHashMap<>();
         if (d.getTipo() == TipoDespesa.EXTRA) {
             c.put("descricao", d.getDescricao());
+        } else {
+            c.put("praca", d.getPraca());
         }
         c.put("data", texto(d.getData()));
         c.put("valor", texto(d.getValor()));

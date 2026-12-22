@@ -17,7 +17,32 @@ final class RegrasLancamento {
     static final String QUILOMETRAGEM_OBRIGATORIA =
             "Informe a quilometragem do caminhão no abastecimento (odômetro, em km).";
 
+    static final String PRACA_OBRIGATORIA = "Informe o nome da praça de pedágio.";
+
     private RegrasLancamento() {
+    }
+
+    /**
+     * Praça do pedágio, sem os espaços das pontas. Obrigatória quando
+     * pracaObrigatoria (todo pedágio novo e a correção de um que já a tem); só a
+     * correção de um pedágio antigo, gravado sem ela, pode continuar sem: o nome
+     * não é conhecido e não é inventado. Texto em branco nunca é aceito. Tamanho
+     * máximo (120) garantido no request.
+     *
+     * @return a praça a gravar, ou null (só no pedágio antigo que continua sem ela)
+     */
+    static String validarPedagio(PedagioRequest req, boolean pracaObrigatoria) {
+        if (req.praca() == null) {
+            if (pracaObrigatoria) {
+                throw RegraNegocioException.invalido(PRACA_OBRIGATORIA);
+            }
+            return null;
+        }
+        String praca = req.praca().trim();
+        if (praca.isEmpty()) {
+            throw RegraNegocioException.invalido(PRACA_OBRIGATORIA);
+        }
+        return praca;
     }
 
     /** A data do lançamento cabe no período [inicio, fim] (fim nulo = em aberto) e não está no futuro. */

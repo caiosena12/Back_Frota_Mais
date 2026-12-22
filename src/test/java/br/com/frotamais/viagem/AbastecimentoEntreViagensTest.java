@@ -109,7 +109,7 @@ class AbastecimentoEntreViagensTest extends ApiViagemTeste {
 
     @Test
     void pedagioEDespesaContinuamDentroDoPeriodo() throws Exception {
-        chamar(POST(VIAGENS + "/" + seguinte + "/pedagios"), dono, corpo("data", "2025-06-07", "valor", "5.00"), 400);
+        chamar(POST(VIAGENS + "/" + seguinte + "/pedagios"), dono, corpo("praca", "Praça Teste", "data", "2025-06-07", "valor", "5.00"), 400);
         chamar(POST(VIAGENS + "/" + seguinte + "/despesas-extras"), dono,
                 corpo("descricao", "Lavagem", "data", "2025-06-07", "valor", "5.00"), 400);
     }
