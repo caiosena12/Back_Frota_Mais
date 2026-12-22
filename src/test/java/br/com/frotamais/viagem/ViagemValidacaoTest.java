@@ -122,12 +122,12 @@ class ViagemValidacaoTest extends ApiViagemTeste {
         chamar(POST(url), token, corpo("data", "2025-05-10", "quilometragem", 150000, "litros", "10", "valorTotal", "10.00"), 400);
         chamar(POST(url), token, corpo("tipo", "GASOLINA", "data", "2025-05-10", "quilometragem", 150000, "litros", "10", "valorTotal", "10.00"), 400);
         // Abastecimento anterior ao início é aceito (fora de viagem, vai para a seguinte); pedágio, não.
-        erro(chamar(POST(VIAGENS + "/" + id + "/pedagios"), token, corpo("data", "2025-05-09",
+        erro(chamar(POST(VIAGENS + "/" + id + "/pedagios"), token, corpo("praca", "Praça Teste", "data", "2025-05-09",
                 "valor", "10.00"), 400), "anterior ao início");
         erro(chamar(POST(url), token, corpo("tipo", "DIESEL", "data", AMANHA, "quilometragem", 150000, "litros", "10",
                 "valorTotal", "60.00"), 400), "futuro");
 
-        chamar(POST(VIAGENS + "/" + id + "/pedagios"), token, corpo("data", "2025-05-10", "valor", "0"), 400);
+        chamar(POST(VIAGENS + "/" + id + "/pedagios"), token, corpo("praca", "Praça Teste", "data", "2025-05-10", "valor", "0"), 400);
         chamar(POST(VIAGENS + "/" + id + "/despesas-extras"), token,
                 corpo("descricao", "  ", "data", "2025-05-10", "valor", "10.00"), 400);
 
@@ -152,15 +152,15 @@ class ViagemValidacaoTest extends ApiViagemTeste {
 
         // Lançamento novo em viagem finalizada: 409. Correção para fora do período: 400.
         erro(chamar(POST(VIAGENS + "/" + id + "/pedagios"), token,
-                corpo("data", "2025-05-12", "valor", "10.00"), 409), "não aceita novos lançamentos");
+                corpo("praca", "Praça Teste", "data", "2025-05-12", "valor", "10.00"), 409), "não aceita novos lançamentos");
         erro(chamar(PUT(VIAGENS + "/" + id + "/pedagios/" + pedagio), token,
-                corpo("data", "2025-05-13", "valor", "10.00"), 400), "posterior ao fim");
+                corpo("praca", "Praça Teste", "data", "2025-05-13", "valor", "10.00"), 400), "posterior ao fim");
         erro(chamar(DELETE(VIAGENS + "/" + id + "/pedagios/" + pedagio), token, null, 409), "não excluídos");
         chamar(DELETE(VIAGENS + "/" + id + "/abastecimentos/" + dieselId), token, null, 409);
 
         // Correção continua possível.
         chamar(PUT(VIAGENS + "/" + id + "/pedagios/" + pedagio), token,
-                corpo("data", "2025-05-10", "valor", "11.00"), 200);
+                corpo("praca", "Praça Teste", "data", "2025-05-10", "valor", "11.00"), 200);
         dinheiro("11.00", buscarViagem(token, id).get("rentabilidade").get("pedagios"));
     }
 
@@ -176,7 +176,7 @@ class ViagemValidacaoTest extends ApiViagemTeste {
         long outra = criarViagem(token, corpo("caminhaoId", outroCaminhao, "dataInicio", "2025-05-10",
                 "kmInicialVazio", 0));
         chamar(PUT(VIAGENS + "/" + outra + "/pedagios/" + pedagio), token,
-                corpo("data", "2025-05-10", "valor", "1.00"), 404);
+                corpo("praca", "Praça Teste", "data", "2025-05-10", "valor", "1.00"), 404);
         chamar(DELETE(VIAGENS + "/" + outra + "/pedagios/" + pedagio), token, null, 404);
     }
 
@@ -196,6 +196,6 @@ class ViagemValidacaoTest extends ApiViagemTeste {
         chamar(GET(VIAGENS + "/" + Long.MAX_VALUE), token, null, 404);
         finalizar(token, Long.MAX_VALUE, corpo("dataFim", "2025-05-10", "kmFinalCarregado", 1), 404);
         chamar(POST(VIAGENS + "/" + Long.MAX_VALUE + "/pedagios"), token,
-                corpo("data", "2025-05-10", "valor", "1.00"), 404);
+                corpo("praca", "Praça Teste", "data", "2025-05-10", "valor", "1.00"), 404);
     }
 }

@@ -95,12 +95,12 @@ class MotoristaViagemTest extends ApiViagemTeste {
         chamar(GET(url), motorista.token(), null, 200);
         erro(chamar(PUT(url), motorista.token(), corpo("dataInicio", "2025-06-01", "dataFim", "2025-06-02",
                 "kmInicialCarregado", 0, "kmFinalCarregado", 600, "consumoMedioCarregado", "2.50"), 403), "dono");
-        chamar(PUT(url + "/pedagios/" + pedagio), motorista.token(), corpo("data", "2025-06-01", "valor", "1.00"), 403);
+        chamar(PUT(url + "/pedagios/" + pedagio), motorista.token(), corpo("praca", "Praça Teste", "data", "2025-06-01", "valor", "1.00"), 403);
         // Lançamento novo em viagem finalizada é recusado para qualquer perfil.
-        chamar(POST(url + "/pedagios"), motorista.token(), corpo("data", "2025-06-01", "valor", "1.00"), 409);
+        chamar(POST(url + "/pedagios"), motorista.token(), corpo("praca", "Praça Teste", "data", "2025-06-01", "valor", "1.00"), 409);
 
         // O DONO corrige normalmente.
-        chamar(PUT(url + "/pedagios/" + pedagio), dono, corpo("data", "2025-06-01", "valor", "30.00"), 200);
+        chamar(PUT(url + "/pedagios/" + pedagio), dono, corpo("praca", "Praça Teste", "data", "2025-06-01", "valor", "30.00"), 200);
         dinheiro("30.00", buscarViagem(dono, id).get("pedagios").get(0).get("valor"));
     }
 
@@ -139,7 +139,7 @@ class MotoristaViagemTest extends ApiViagemTeste {
 
         chamar(GET(VIAGENS + "/" + id), motorista.token(), null, 404);
         chamar(POST(VIAGENS + "/" + id + "/pedagios"), motorista.token(),
-                corpo("data", "2025-06-01", "valor", "1.00"), 404);
+                corpo("praca", "Praça Teste", "data", "2025-06-01", "valor", "1.00"), 404);
         assertEquals(0, chamar(GET(VIAGENS), motorista.token(), null, 200).size());
 
         JsonNode v = buscarViagem(dono, id);

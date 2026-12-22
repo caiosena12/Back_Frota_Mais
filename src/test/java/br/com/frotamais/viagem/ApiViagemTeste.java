@@ -117,7 +117,7 @@ public abstract class ApiViagemTeste {
 
     protected JsonNode pedagio(String token, long viagemId, String data, String valor) throws Exception {
         return chamar(post(VIAGENS + "/" + viagemId + "/pedagios"), token,
-                corpo("data", data, "valor", valor), 201);
+                corpo("praca", "Praça Teste", "data", data, "valor", valor), 201);
     }
 
     protected JsonNode despesaExtra(String token, long viagemId, String descricao, String data, String valor)

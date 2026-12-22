@@ -79,7 +79,7 @@ class AuditoriaCorrecaoTest extends ApiViagemTeste {
     void edicaoDuranteAViagemEFinalizacaoNaoGeramAuditoria() throws Exception {
         chamar(PUT(url), dono, corpo("dataInicio", "2025-06-01", "origem", "X", "destino", "B",
                 "valorFrete", "900.00", "kmInicialCarregado", 0), 200);
-        chamar(PUT(url + "/pedagios/" + pedagioId), dono, corpo("data", "2025-06-01", "valor", "11.00"), 200);
+        chamar(PUT(url + "/pedagios/" + pedagioId), dono, corpo("praca", "Praça Teste", "data", "2025-06-01", "valor", "11.00"), 200);
         finalizarViagem();
         assertEquals(0, alteracoes().size());
         assertEquals(0, fotografias().size());
@@ -125,7 +125,7 @@ class AuditoriaCorrecaoTest extends ApiViagemTeste {
     @Test
     void correcaoDeLancamentosRegistraEntidadeERegistro() throws Exception {
         finalizarViagem();
-        chamar(PUT(url + "/pedagios/" + pedagioId), dono, corpo("data", "2025-06-02", "valor", "12.50"), 200);
+        chamar(PUT(url + "/pedagios/" + pedagioId), dono, corpo("praca", "Praça Teste", "data", "2025-06-02", "valor", "12.50"), 200);
         chamar(PUT(url + "/abastecimentos/" + dieselId), dono, corpo("tipo", "DIESEL", "data", "2025-06-01",
                 "quilometragem", 150000, "litros", "100", "valorTotal", "650.00"), 200);
         chamar(PUT(url + "/despesas-extras/" + extraId), dono, corpo("descricao", "Chapa e lona",
@@ -162,7 +162,7 @@ class AuditoriaCorrecaoTest extends ApiViagemTeste {
     @Test
     void correcaoRecusadaNaoDeixaRastro() throws Exception {
         finalizarViagem();
-        chamar(PUT(url + "/pedagios/" + pedagioId), dono, corpo("data", "2025-06-05", "valor", "12.00"), 400);
+        chamar(PUT(url + "/pedagios/" + pedagioId), dono, corpo("praca", "Praça Teste", "data", "2025-06-05", "valor", "12.00"), 400);
         chamar(PUT(url), dono, corpo("dataInicio", "2025-06-01", "dataFim", "2025-06-02",
                 "origem", "A", "destino", "B", "kmInicialCarregado", 0,
                 "kmFinalCarregado", 500, "consumoMedioCarregado", "2.50"), 400);
@@ -173,7 +173,7 @@ class AuditoriaCorrecaoTest extends ApiViagemTeste {
     @Test
     void correcaoDeViagemCanceladaTambemEAuditada() throws Exception {
         chamar(POST(url + "/cancelar"), dono, corpo("motivo", "Carga retida", "dataFim", "2025-06-02"), 200);
-        chamar(PUT(url + "/pedagios/" + pedagioId), dono, corpo("data", "2025-06-01", "valor", "20.00"), 200);
+        chamar(PUT(url + "/pedagios/" + pedagioId), dono, corpo("praca", "Praça Teste", "data", "2025-06-01", "valor", "20.00"), 200);
         assertEquals("20", porCampo(alteracoes(), "PEDAGIO", pedagioId).get("valor")[1]);
         assertEquals(1, fotografias().size());
     }

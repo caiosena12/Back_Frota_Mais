@@ -57,7 +57,7 @@ class LancamentoViagemFinalizadaTest extends ApiViagemTeste {
                 chamar(POST(url + "/abastecimentos"), token, diesel("2025-03-02", "900.00"), 409),
                 chamar(POST(url + "/abastecimentos"), token, corpo("tipo", "ARLA", "data", "2025-03-02",
                         "quilometragem", 150000, "litros", "10", "valorTotal", "30.00"), 409),
-                chamar(POST(url + "/pedagios"), token, corpo("data", "2025-03-02", "valor", "5.00"), 409),
+                chamar(POST(url + "/pedagios"), token, corpo("praca", "Praça Teste", "data", "2025-03-02", "valor", "5.00"), 409),
                 chamar(POST(url + "/despesas-extras"), token, corpo("descricao", "Borracharia",
                         "data", "2025-03-02", "valor", "80.00"), 409)}) {
             assertTrue(erro.get("detalhes").toString().contains("não aceita novos lançamentos"), erro::toString);
@@ -87,7 +87,7 @@ class LancamentoViagemFinalizadaTest extends ApiViagemTeste {
         chamar(PUT(url + "/abastecimentos/" + dieselId), token, diesel("2025-03-02", "650.00"), 200);
         chamar(PUT(url + "/abastecimentos/" + arlaId), token, corpo("tipo", "ARLA", "data", "2025-03-02",
                 "quilometragem", 150000, "litros", "20", "valorTotal", "70.00"), 200);
-        chamar(PUT(url + "/pedagios/" + pedagioId), token, corpo("data", "2025-03-03", "valor", "12.00"), 200);
+        chamar(PUT(url + "/pedagios/" + pedagioId), token, corpo("praca", "Praça Teste", "data", "2025-03-03", "valor", "12.00"), 200);
         chamar(PUT(url + "/despesas-extras/" + extraId), token, corpo("descricao", "Lavagem completa",
                 "data", "2025-03-03", "valor", "55.00"), 200);
 
@@ -100,7 +100,7 @@ class LancamentoViagemFinalizadaTest extends ApiViagemTeste {
 
         // Correção não tira o lançamento do período da viagem.
         chamar(PUT(url + "/abastecimentos/" + dieselId), token, diesel("2025-03-04", "650.00"), 400);
-        chamar(PUT(url + "/pedagios/" + pedagioId), token, corpo("data", "2025-02-28", "valor", "12.00"), 400);
+        chamar(PUT(url + "/pedagios/" + pedagioId), token, corpo("praca", "Praça Teste", "data", "2025-02-28", "valor", "12.00"), 400);
     }
 
     @Test
@@ -108,14 +108,14 @@ class LancamentoViagemFinalizadaTest extends ApiViagemTeste {
         // Motorista vinculado ao caminhão: vê a viagem, mas não corrige depois de encerrada.
         String motorista = criarMotorista(token, caminhaoId).token();
         chamar(GET(url), motorista, null, 200);
-        chamar(PUT(url + "/pedagios/" + pedagioId), motorista, corpo("data", "2025-03-01", "valor", "1.00"), 403);
+        chamar(PUT(url + "/pedagios/" + pedagioId), motorista, corpo("praca", "Praça Teste", "data", "2025-03-01", "valor", "1.00"), 403);
         chamar(PUT(url + "/abastecimentos/" + dieselId), motorista, diesel("2025-03-01", "650.00"), 403);
 
         // Sem vínculo (o perfil vem do banco): nem enxerga a viagem.
         Usuario usuario = usuarios.findByEmail(conta.email()).orElseThrow();
         usuario.setPerfil(Perfil.MOTORISTA);
         usuarios.saveAndFlush(usuario);
-        chamar(PUT(url + "/pedagios/" + pedagioId), token, corpo("data", "2025-03-01", "valor", "1.00"), 404);
+        chamar(PUT(url + "/pedagios/" + pedagioId), token, corpo("praca", "Praça Teste", "data", "2025-03-01", "valor", "1.00"), 404);
     }
 
     @Test

@@ -149,7 +149,7 @@ class CanceladasFinanceiroTest extends ApiViagemTeste {
         assertEquals(1, chamar(GET(VIAGENS + "/" + id + "/fotografias-anteriores"), dono, null, 200).size());
 
         // Fora do período da cancelada: recusado. Viagem finalizada continua sem inclusão.
-        chamar(POST(VIAGENS + "/" + id + "/pedagios"), dono, corpo("data", "2025-06-04", "valor", "1.00"), 400);
+        chamar(POST(VIAGENS + "/" + id + "/pedagios"), dono, corpo("praca", "Praça Teste", "data", "2025-06-04", "valor", "1.00"), 400);
     }
 
     @Test
@@ -160,7 +160,7 @@ class CanceladasFinanceiroTest extends ApiViagemTeste {
         diesel(dono, id, "2025-06-01", "100", "600.00");
         finalizar(dono, id, corpo("dataFim", "2025-06-02", "kmFinalCarregado", 1500,
                 "consumoMedioCarregado", "2.50"), 200);
-        chamar(POST(VIAGENS + "/" + id + "/pedagios"), dono, corpo("data", "2025-06-02", "valor", "1.00"), 409);
+        chamar(POST(VIAGENS + "/" + id + "/pedagios"), dono, corpo("praca", "Praça Teste", "data", "2025-06-02", "valor", "1.00"), 409);
         chamar(POST(VIAGENS + "/" + id + "/cancelar"), dono, corpo("motivo", "x"), 409);
     }
 

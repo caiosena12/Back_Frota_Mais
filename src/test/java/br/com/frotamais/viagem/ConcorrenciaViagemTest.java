@@ -153,7 +153,7 @@ class ConcorrenciaViagemTest extends ApiViagemTeste {
                     "dataInicio", "2025-04-0" + (i + 1), "dataFim", "2025-04-20",
                     "origem", "A", "destino", "B", "valorFrete", "1000.00",
                     "kmInicialCarregado", 0, "kmFinalCarregado", 400, "consumoMedioCarregado", "2.50",
-                    "pedagios", List.of(corpo("data", "2025-04-10", "valor", "10.00")))));
+                    "pedagios", List.of(corpo("praca", "Praça Teste", "data", "2025-04-10", "valor", "10.00")))));
         }
         List<Integer> status = simultaneas(reqs);
 

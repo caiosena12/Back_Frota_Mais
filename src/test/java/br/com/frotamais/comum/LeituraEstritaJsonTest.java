@@ -219,7 +219,7 @@ class LeituraEstritaJsonTest extends ApiViagemTeste {
         long id = criarViagem(dono, corpo("caminhaoId", caminhaoId, "dataInicio", "2025-06-01", "origem", "A",
                 "destino", "B", "valorFrete", "1000.00", "kmInicialCarregado", 150000));
         String url = VIAGENS + "/" + id;
-        detalhe(chamar(POST(url + "/pedagios"), dono, corpo("data", "2025-06-01", "valor", "10.00", "valorPago", "9.00"), 400),
+        detalhe(chamar(POST(url + "/pedagios"), dono, corpo("praca", "Praça Teste", "data", "2025-06-01", "valor", "10.00", "valorPago", "9.00"), 400),
                 "Campo desconhecido: 'valorPago'.");
         detalhe(chamar(POST(url + "/despesas-extras"), dono,
                 corpo("descricao", "Refeição", "data", "2025-06-01", "valor", "30.00", "categoria", "ALIMENTACAO"), 400),

@@ -40,7 +40,7 @@ class DeslocamentoVazioTest extends ApiViagemTeste {
         pedagio(token, proximo, "2025-03-11", "15.00");
         despesaExtra(token, proximo, "Estacionamento", "2025-03-11", "20.00");
         // O frete anterior, finalizado, não recebe lançamentos novos.
-        chamar(POST(VIAGENS + "/" + anterior + "/pedagios"), token, corpo("data", "2025-03-10", "valor", "1.00"), 409);
+        chamar(POST(VIAGENS + "/" + anterior + "/pedagios"), token, corpo("praca", "Praça Teste", "data", "2025-03-10", "valor", "1.00"), 409);
 
         // Carregamento: km vazio acumulado até aqui; começa o percurso carregado.
         chamar(PUT(VIAGENS + "/" + proximo), token, corpo("dataInicio", "2025-03-10", "origem", "C",

@@ -108,7 +108,7 @@ class ReferenciaCongeladaTest extends ApiViagemTeste {
 
         // Corrigir outro lançamento de f2 (pedágio) não reabre a referência de preço.
         chamar(PUT(VIAGENS + "/" + f2 + "/pedagios/" + pedagioF2), token,
-                corpo("data", "2025-03-03", "valor", "0.02"), 200);
+                corpo("praca", "Praça Teste", "data", "2025-03-03", "valor", "0.02"), 200);
         JsonNode aposPedagio = rentabilidade(f2);
         dinheiro("6.00", aposPedagio.get("precoMedioDiesel"));
         dinheiro("39.98", aposPedagio.get("lucro"));

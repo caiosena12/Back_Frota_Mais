@@ -140,19 +140,19 @@ class CancelamentoViagemTest extends ApiViagemTeste {
 
         // Exclusão de lançamento: ninguém. Lançamento novo: só o dono.
         erro(chamar(DELETE(url + "/pedagios/" + pedagioId), dono, null, 409), "cancelada");
-        chamar(POST(url + "/pedagios"), motorista.token(), corpo("data", "2025-06-02", "valor", "5.00"), 403);
+        chamar(POST(url + "/pedagios"), motorista.token(), corpo("praca", "Praça Teste", "data", "2025-06-02", "valor", "5.00"), 403);
         chamar(POST(url + "/despesas-extras"), motorista.token(), corpo("descricao", "x", "data", "2025-06-02",
                 "valor", "5.00"), 403);
         chamar(POST(url + "/abastecimentos"), motorista.token(), corpo("tipo", "DIESEL", "data", "2025-06-02",
                 "quilometragem", 150000, "litros", "10", "valorTotal", "60.00"), 403);
         // Motorista não altera viagem encerrada.
         chamar(PUT(url + "/pedagios/" + pedagioId), motorista.token(),
-                corpo("data", "2025-06-02", "valor", "1.00"), 403);
+                corpo("praca", "Praça Teste", "data", "2025-06-02", "valor", "1.00"), 403);
         chamar(PUT(url), motorista.token(), corpo("dataInicio", "2025-06-01", "dataFim", "2025-06-03",
                 "kmInicialCarregado", 1000), 403);
 
         // DONO corrige um lançamento: a fotografia é regravada só desta viagem.
-        chamar(PUT(url + "/pedagios/" + pedagioId), dono, corpo("data", "2025-06-02", "valor", "55.00"), 200);
+        chamar(PUT(url + "/pedagios/" + pedagioId), dono, corpo("praca", "Praça Teste", "data", "2025-06-02", "valor", "55.00"), 200);
         dinheiro("55.00", buscarViagem(dono, viagem).get("rentabilidade").get("pedagios"));
 
         // DONO registra o valor recebido no campo normal do frete; a data final continua obrigatória.

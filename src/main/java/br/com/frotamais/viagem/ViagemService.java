@@ -185,6 +185,7 @@ public class ViagemService {
         }
         for (PedagioRequest p : req.pedagiosOuVazio()) {
             RegrasLancamento.validarData(estado.dataInicio(), estado.dataFim(), p.data());
+            RegrasLancamento.validarPedagio(p, true);
         }
         for (DespesaExtraRequest d : req.despesasExtrasOuVazio()) {
             RegrasLancamento.validarData(estado.dataInicio(), estado.dataFim(), d.data());
@@ -206,7 +207,9 @@ public class ViagemService {
             abastecimentos.save(novoAbastecimento(v, autor, item));
         }
         for (PedagioRequest p : req.pedagiosOuVazio()) {
-            despesas.save(despesa(v, autor, TipoDespesa.PEDAGIO, null, p.data(), p.valor()));
+            Despesa d = despesa(v, autor, TipoDespesa.PEDAGIO, null, p.data(), p.valor());
+            d.setPraca(RegrasLancamento.validarPedagio(p, true));
+            despesas.save(d);
         }
         for (DespesaExtraRequest d : req.despesasExtrasOuVazio()) {
             despesas.save(despesa(v, autor, TipoDespesa.EXTRA, d.descricao().trim(),

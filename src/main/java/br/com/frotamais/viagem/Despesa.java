@@ -20,6 +20,9 @@ import jakarta.persistence.Table;
 /**
  * Pedágio ou despesa extra de uma viagem. Pedágio não tem descrição; a despesa
  * extra exige. O isolamento por empresa vem da viagem.
+ *
+ * praca: nome da praça de pedágio, guardado como texto histórico do
+ * lançamento (V13). Só pedágio; nula nos pedágios antigos e nas despesas extras.
  */
 @Entity
 @Table(name = "despesas_viagem")
@@ -39,6 +42,9 @@ public class Despesa {
 
     @Column(length = 200)
     private String descricao;
+
+    @Column(length = 120)
+    private String praca;
 
     @Column(nullable = false)
     private LocalDate data;
@@ -60,6 +66,8 @@ public class Despesa {
     public void setTipo(TipoDespesa tipo) { this.tipo = tipo; }
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }
+    public String getPraca() { return praca; }
+    public void setPraca(String praca) { this.praca = praca; }
     public LocalDate getData() { return data; }
     public void setData(LocalDate data) { this.data = data; }
     public BigDecimal getValor() { return valor; }
