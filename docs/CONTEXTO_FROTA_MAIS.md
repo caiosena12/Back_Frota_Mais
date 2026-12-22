@@ -78,6 +78,13 @@ Prevalece sobre as seções 0.4 e 0.5 onde houver diferença. Registro completo:
 - **Dados de teste na homologação:** só registros fictícios (empresas "Teste Integracao Front" e "Teste SMTP HML"). Credenciais apenas em `contexto-local/`.
 - **Pendências:** `FROTA_API_URL` na Vercel e teste da ativação pela tela; chave SMTP nova e remetente de domínio próprio antes de uso real; produção real (banco, domínio, LGPD).
 
+### 0.7 Atualização de 22/12/2026: praça do pedágio e marcos de quilometragem [IMPLEMENTADO na branch `feat/pedagio-praca`, não publicado]
+
+Prevalece sobre as seções anteriores onde houver diferença. Relatório completo: `docs/relatorios/2026-12-22-praca-pedagio-e-km-viagem.md`.
+
+- **Praça do pedágio** (V13, contratos **1.3**): `despesas_viagem.praca VARCHAR(120)`, texto histórico do lançamento, sem cadastro de praças. Obrigatória em todo pedágio novo (lançamento e viagem histórica), sem os espaços das pontas e nunca em branco. Pedágios antigos ficam com `null` (nada é inventado); a correção de um deles pode mantê-la desconhecida, mas, depois de informada, ela não é apagada. Entra na auditoria (`campo = praca`) e não entra em nenhum cálculo. Mudança incompatível: back-end e front-end sobem juntos (decisão do proprietário em 22/12/2026).
+- **Marcos de quilometragem da viagem:** já existiam (P4) e não mudaram: `kmInicialVazio` (saída, opcional, na abertura), `kmInicialCarregado` (carregamento, na abertura ou pelo `PUT` da viagem em andamento) e `kmFinalCarregado` (descarga, obrigatório na finalização). O proprietário confirmou em 22/12/2026 que o frete sem deslocamento vazio continua começando no carregamento e que o carregamento continua pelo `PUT`, sem endpoint próprio. Novos testes fixam o fluxo de ponta a ponta (`MarcosQuilometragemViagemTest`).
+
 ---
 
 ## 1. Visão do produto

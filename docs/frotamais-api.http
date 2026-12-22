@@ -240,9 +240,9 @@ Content-Type: application/json
   "kmFinalCarregado": 110900,
   "consumoMedioCarregado": 2.40,
   "abastecimentos": [
-    { "tipo": "DIESEL", "data": "2026-10-01", "litros": 380, "valorTotal": 2280.00 }
+    { "tipo": "DIESEL", "data": "2026-10-01", "quilometragem": 110000, "litros": 380, "valorTotal": 2280.00 }
   ],
-  "pedagios": [ { "data": "2026-10-02", "valor": 310.50 } ],
+  "pedagios": [ { "praca": "Palmital", "data": "2026-10-02", "valor": 310.50 } ],
   "despesasExtras": [ { "descricao": "Alimentação", "data": "2026-10-02", "valor": 85.00 } ]
 }
 
@@ -291,19 +291,19 @@ Content-Type: application/json
 DELETE {{baseUrl}}/api/viagens/{{viagemId}}/abastecimentos/{{lancamentoId}}
 Authorization: Bearer {{token}}
 
-### Pedágio
+### Pedágio (praça obrigatória desde a 1.3)
 POST {{baseUrl}}/api/viagens/{{viagemId}}/pedagios
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "data": "2026-11-21", "valor": 145.80 }
+{ "praca": "Palmital", "data": "2026-11-21", "valor": 145.80 }
 
-### Corrigir pedágio
+### Corrigir pedágio (PUT substitui: envie a praça de novo)
 PUT {{baseUrl}}/api/viagens/{{viagemId}}/pedagios/{{lancamentoId}}
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "data": "2026-11-21", "valor": 150.00 }
+{ "praca": "Palmital", "data": "2026-11-21", "valor": 150.00 }
 
 ### Excluir pedágio
 DELETE {{baseUrl}}/api/viagens/{{viagemId}}/pedagios/{{lancamentoId}}

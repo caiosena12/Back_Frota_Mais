@@ -1,19 +1,21 @@
 # Frota+: handoff do release para o front-end
 
-**Contratos: versão `1.2` (25/11/2026), congelados.** A `1.1` só **acrescentou**
+**Contratos: versão `1.3` (22/12/2026), ainda não publicada.** A `1.1` só **acrescentou**
 o `429` (seção 1.1). A `1.2` troca o horário pela quilometragem no
-abastecimento (seção 1.2); é a única mudança incompatível desde a `1.0`. Em
-26/11/2026 houve uma **correção** dentro da `1.2` (seção 1.3): datas com horário
-passaram a ser recusadas, como o contrato já dizia. A partir daqui,
+abastecimento (seção 1.2). Em 26/11/2026 houve uma **correção** dentro da
+`1.2` (seção 1.3): datas com horário passaram a ser recusadas, como o contrato
+já dizia. A `1.3` (seção 1.4) acrescenta a **praça do pedágio**, obrigatória
+nos pedágios novos: é incompatível, e back-end e front-end precisam ser
+publicados juntos. A partir daqui,
 qualquer mudança que afete o front-end (rota, método, campo, tipo, código de
 resposta ou permissão) precisa ser comunicada e registrada neste documento
 **antes** de ser publicada.
 
 | Item | Valor |
 |---|---|
-| Base analisada | `main` em `fc644d3` + branch `release/producao` (1.0 e 1.1); `main` em `4571d2f` (1.2) |
+| Base analisada | `main` em `fc644d3` + branch `release/producao` (1.0 e 1.1); `main` em `4571d2f` (1.2); branch `feat/pedagio-praca` sobre `331e111` (1.3) |
 | Commit publicado | ver `docs/DEPLOYMENT_PRODUCTION.md`, seção "Registro de publicação" |
-| Migrations | V1 a V12 (Flyway; V12 na `1.2`) |
+| Migrations | V1 a V13 (Flyway; V12 na `1.2`, V13 na `1.3`) |
 | Política de cálculo | `rentabilidade-v1` (`CalculadoraRentabilidade.VERSAO_POLITICA`) |
 | Referência normativa | [`docs/API.md`](API.md): regras de cada rota. Este documento é o resumo congelado |
 
@@ -69,6 +71,23 @@ nula nos registros antigos; a coluna `hora` foi mantida com os dados antigos.
 
 Não muda rota, campo, tipo de resposta nem permissão: o contrato sempre foi
 `AAAA-MM-DD` (seção 2); a API só deixou de aceitar o que estava fora dele.
+
+### 1.4 Mudanças da versão 1.3 (branch `feat/pedagio-praca`)
+
+| Mudança | Tipo | Efeito no front-end |
+|---|---|---|
+| `PedagioRequest`: entra `praca` (texto, até 120 caracteres). Vale para `POST`/`PUT` de `/pedagios` e para a lista `pedagios` da viagem histórica | **Incompatível** | Enviar `praca` em todo pedágio novo. Ausente, `null`, `""` ou só espaços: `400` "Informe o nome da praça de pedágio." Mais de 120 caracteres: `400` "praca: deve ter no máximo 120 caracteres". Os espaços das pontas são removidos |
+| Front-end novo contra back-end antigo | **`400`** | "Campo desconhecido: 'praca'." (leitura estrita, `1.2`). Por isso as duas pontas sobem juntas |
+| `PedagioResponse`: entra `praca` (texto ou `null`) | Aditiva | Mostrar a praça; `null` = pedágio antigo, sem a informação ("não informada", nunca inventar) |
+| Correção (`PUT`) de pedágio antigo, gravado sem praça | Regra | Pode continuar sem ela. Depois de informada, não pode ser apagada (`400`). Texto em branco nunca é aceito |
+| Auditoria de pedágio corrigido ou incluído em viagem cancelada | Campo | O campo `praca` passa a aparecer em `alteracoes` |
+| Despesa extra | Sem mudança | Não tem `praca`; enviá-la no corpo dá `400` (campo desconhecido) |
+| Quilometragem da viagem (`kmInicialVazio`, `kmInicialCarregado`, `kmFinalCarregado`) | Sem mudança | Já existia. Os momentos de envio estão em `docs/API.md` (seção Viagens) |
+
+A praça não entra em nenhum cálculo financeiro (a política continua
+`rentabilidade-v1`). Migration `V13__pedagio_praca.sql`: coluna nula nos
+registros antigos, com `CHECK` de que só pedágio tem praça e de que ela não é
+texto em branco.
 
 ## 2. Convenções
 
@@ -187,7 +206,7 @@ Indicadores aceitam um filtro de período: `ano`; `ano`+`mes`; `semana`
 | CancelamentoRequest | `motivo*`, `dataFim`, `kmFinalCarregado`, `consumoMedioVazio`, `consumoMedioCarregado` |
 | ViagemHistoricaRequest | `caminhaoId*`, `motoristaId`, `dataInicio*`, `dataFim*`, `origem*`, `destino*`, `valorFrete*`, `kmInicialVazio`, `kmInicialCarregado*`, `kmFinalCarregado*`, `consumoMedioVazio`, `consumoMedioCarregado*`, `abastecimentos`, `pedagios`, `despesasExtras` (até 200 cada) |
 | AbastecimentoRequest | `tipo*`, `data*`, `quilometragem*` (inteiro; só a correção de um registro antigo pode omitir), `litros*`, `valorTotal*` |
-| PedagioRequest | `data*`, `valor*` |
+| PedagioRequest | `praca*` (até 120; só a correção de um registro antigo pode omitir), `data*`, `valor*` |
 | DespesaExtraRequest | `descricao*` (livre), `data*`, `valor*` |
 | ManutencaoRequest | `caminhaoId*`, `data*`, `descricao*`, `valor*` |
 
@@ -202,7 +221,7 @@ Indicadores aceitam um filtro de período: `ano`; `ano`+`mes`; `semana`
 | ViagemResponse | `id`, `caminhaoId`, `placa`, `motoristaId`, `motoristaNome`, `status`, `origem`, `destino`, `dataInicio`, `dataFim`, `valorFrete`, `kmInicialVazio`, `kmFinalVazio`, `kmInicialCarregado`, `kmFinalCarregado`, `consumoMedioVazio`, `consumoMedioCarregado`, `criadaEm`, `atualizadaEm`, `finalizadaEm`, `cadastroRetroativoEm`, `canceladaEm`, `motivoCancelamento`, `abastecimentosDiesel[]`, `abastecimentosArla[]`, `pedagios[]`, `despesasExtras[]`, `rentabilidade` |
 | RentabilidadeResponse | `receita`, `kmVazio`, `kmCarregado`, `litrosEstimadosVazio`, `litrosEstimadosCarregado`, `precoMedioDiesel`, `origemPrecoDiesel`, `viagemReferenciaPrecoDieselId`, `referenciaPrecoConsolidadaEm`, `custoDieselVazio`, `custoDieselCarregado`, `custoArla`, `pedagios`, `despesasExtras`, `custoOperacionalTotal`, `lucro`, `margemPercentual`, `calculoCompleto`, `pendencias[]`, `politicaCalculo`, `resultadoConsolidadoEm` |
 | AbastecimentoResponse | `id`, `tipo`, `data`, `quilometragem` (`null` em registros antigos), `hora` (legado, só registros antigos), `litros`, `valorTotal` |
-| PedagioResponse | `id`, `data`, `valor` |
+| PedagioResponse | `id`, `praca` (`null` em registros antigos), `data`, `valor` |
 | DespesaExtraResponse | `id`, `descricao`, `data`, `valor` |
 | AlteracaoViagemResponse | `id`, `alteradaEm`, `usuarioId`, `usuarioNome`, `perfil`, `entidade`, `registroId`, `campo`, `valorAnterior`, `valorNovo` |
 | FotografiaAnteriorResponse | `id`, `substituidaEm`, `substituidaPorId`, `substituidaPorNome`, `perfil`, `resultado`, `resultadoNovo` |

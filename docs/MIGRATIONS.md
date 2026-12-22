@@ -31,6 +31,7 @@ batem com o banco e **nunca altera o schema**.
 | V10 | `manutencoes`. |
 | V11 | Auditoria: `perfil` (`DONO` ou `MOTORISTA`, com `CHECK`) em `viagem_alteracoes` e `viagem_fotografias_anteriores`; `viagem_fotografias_anteriores.resultado_novo` (a fotografia que substituiu a anterior). Registros antigos recebem `perfil = 'DONO'`, o único perfil que podia corrigir até a V10; `resultado_novo` fica nulo neles (não é reconstruído). |
 | V12 | `quilometragem INTEGER` em `abastecimentos` (nula nos registros antigos, com `CHECK` de 0 a 9.999.999). A coluna `hora` (V9) é mantida |
+| V13 | `praca VARCHAR(120)` em `despesas_viagem` (nula nos registros antigos; `CHECK`: só pedágio tem praça, e nunca em branco) |
 
 Detalhes no comentário do topo de cada arquivo. Nenhuma versão apaga dados.
 
@@ -121,7 +122,7 @@ uma coluna vazia):**
    psql -h localhost -U postgres -v ON_ERROR_STOP=1 -d frotamais -f scripts/db/adequar-banco-legado-v1.sql
    ```
 4. Suba a API **uma vez** marcando a V1 como baseline. O Flyway registra a
-   versão 1 sem executá-la e aplica as seguintes (hoje, V2 a V12):
+   versão 1 sem executá-la e aplica as seguintes (hoje, V2 a V13):
    ```bash
    DB_URL=jdbc:postgresql://localhost:5432/frotamais SPRING_FLYWAY_BASELINE_ON_MIGRATE=true SPRING_FLYWAY_BASELINE_VERSION=1 ./run-dev-frotamais.sh
    ```

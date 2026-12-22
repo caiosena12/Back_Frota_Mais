@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Frota+ é a API REST de um sistema multiempresa de gestão financeira para transporte rodoviário de cargas. Responda em português.
 
 - **Código e Git:** fonte de verdade sobre o que existe.
-- **`docs/CONTEXTO_FROTA_MAIS.md`:** contexto técnico, roadmap (seção 6.6) e pendências (Anexo A); as seções 0.6 (28/11/2026), 0.5 (26/11/2026) e 0.4 (11/11/2026) resumem o estado atual e prevalecem sobre trechos antigos. Também é a referência de regras de negócio quando o documento privado abaixo não existir no clone. Leia as seções relevantes antes de tocar em um domínio. Se divergir do código, reporte; não ajuste um para coincidir com o outro.
+- **`docs/CONTEXTO_FROTA_MAIS.md`:** contexto técnico, roadmap (seção 6.6) e pendências (Anexo A); as seções 0.7 (22/12/2026), 0.6 (28/11/2026), 0.5 (26/11/2026) e 0.4 (11/11/2026) resumem o estado atual e prevalecem sobre trechos antigos. Também é a referência de regras de negócio quando o documento privado abaixo não existir no clone. Leia as seções relevantes antes de tocar em um domínio. Se divergir do código, reporte; não ajuste um para coincidir com o outro.
 - **`docs/API.md`:** endpoints, permissões e códigos de resposta. Atualize junto com qualquer mudança de contrato.
 - **`contexto-local/`:** privado, ignorado pelo Git e presente só em alguns clones. Nunca copie o conteúdo para arquivos versionados. O repositório é **público**.
 - **`contexto-local/REGRAS_DE_NEGOCIO_FROTA_MAIS.md`:** se existir neste clone, leia antes de qualquer trabalho que envolva regras de negócio. Nesse caso, ele é a fonte de verdade das decisões de negócio e prevalece sobre regras mais antigas deste arquivo e do `docs/CONTEXTO_FROTA_MAIS.md`, que continua valendo para arquitetura, implementação e roadmap técnico. Regras que o documento marca como pendentes precisam ser discutidas com o proprietário antes de qualquer implementação.
@@ -104,7 +104,7 @@ Invariantes que não podem ser quebrados:
 
 **Lacunas conhecidas:** o limite de tentativas é por instância (memória); trocar a senha não invalida os tokens já emitidos (valem até expirar, `JWT_HORAS`); só a homologação foi publicada (Northflank + Neon + Brevo); a produção real (banco próprio, domínio, chave SMTP nova e remetente de domínio) está a definir, e o front publicado na Vercel ainda não aponta para a API (`FROTA_API_URL`); o `frotamais` do Codespaces ainda não adotou o Flyway. O e-mail é único em todo o sistema.
 
-**Regras permanentes do ambiente:** não modificar bancos persistentes sem autorização; testes só no banco isolado; variáveis sensíveis só em arquivos ignorados ou no painel de segredos; nunca publicar segredos; nada de deploy sem autorização; o back-end é a fonte da verdade de contratos e regras de negócio, e o front-end acompanha a versão do contrato HTTP (`docs/RELEASE_HANDOFF.md`, hoje 1.2). Toda mudança que afete o front-end é registrada lá antes de publicada.
+**Regras permanentes do ambiente:** não modificar bancos persistentes sem autorização; testes só no banco isolado; variáveis sensíveis só em arquivos ignorados ou no painel de segredos; nunca publicar segredos; nada de deploy sem autorização; o back-end é a fonte da verdade de contratos e regras de negócio, e o front-end acompanha a versão do contrato HTTP (`docs/RELEASE_HANDOFF.md`: 1.2 publicada; 1.3 na branch `feat/pedagio-praca`, a publicar junto com o front). Toda mudança que afete o front-end é registrada lá antes de publicada.
 
 ## Modo de trabalho
 

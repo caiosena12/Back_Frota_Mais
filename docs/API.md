@@ -154,6 +154,21 @@ antes de sair (ver as regras de data em **Lançamentos**). O
 **Alteração** (`PUT`): mesmos campos, sem `caminhaoId`; `dataFim` e
 `kmFinalCarregado` só em viagem encerrada.
 
+**Quilometragem (odômetro, km inteiros de `0` a `9999999`), três marcos:**
+
+| Marco | Campo | Quando é enviado |
+|---|---|---|
+| Saída (início do deslocamento vazio) | `kmInicialVazio` | Na abertura. Opcional: frete sem deslocamento vazio começa no carregamento e fica com `null` |
+| Carregamento | `kmInicialCarregado` | Na abertura ou depois, pelo `PUT` da viagem em andamento. Exigido antes da finalização |
+| Descarga (fim da viagem) | `kmFinalCarregado` | Na finalização (obrigatório) ou, opcional, no cancelamento. Fora disso, só na correção de viagem encerrada pelo DONO |
+
+A abertura exige pelo menos um dos dois primeiros. O carregamento tem de ser
+**maior** que a saída, e a descarga **maior** que o carregamento (`400`).
+Campo não registrado volta `null`, nunca zero; viagens antigas sem algum dos
+marcos continuam consultáveis. `kmFinalVazio` (resposta) é derivado: igual ao
+carregamento quando há saída vazia. A quilometragem dos abastecimentos é
+outra informação e não altera estes campos.
+
 **Finalização:** `dataFim`, `kmFinalCarregado`, consumos (se ausentes, valem os
 gravados). Exige valor do frete, origem e destino.
 
@@ -165,8 +180,8 @@ define o mês em que os valores entram no financeiro (ver **Indicadores**).
 Receber valor ou ter despesas não muda o status.
 
 **Histórica** (só DONO): viagem que já aconteceu, criada finalizada numa só
-operação, com listas opcionais `abastecimentos`, `pedagios` e
-`despesasExtras`. Caminhão `INATIVO`: só se a viagem terminou antes da
+operação, com listas opcionais `abastecimentos`, `pedagios` (cada um com
+`praca`) e `despesasExtras`. Caminhão `INATIVO`: só se a viagem terminou antes da
 inativação. Caminhão `EXCLUIDO`: só se terminou antes da exclusão (ou da
 inativação, se ele já estava inativo antes); o caminhão continua excluído.
 Fora disso: `409`.
@@ -199,7 +214,7 @@ compartilhado) e não começam no mesmo dia (`409`). Datas no futuro: `400`.
 | Recurso | Corpo | Regras |
 |---|---|---|
 | `abastecimentos` | `tipo` (`DIESEL` ou `ARLA`), `data`, `quilometragem` (inteiro, km do odômetro, `0` a `9999999`), `litros`, `valorTotal` | Quilometragem obrigatória (só a correção de um abastecimento antigo, gravado sem ela, pode omitir). Diesel com preço plausível e litros até a capacidade do tanque, se cadastrada |
-| `pedagios` | `data`, `valor` | |
+| `pedagios` | `praca` (texto, até 120 caracteres), `data`, `valor` | Praça obrigatória e não vazia (espaços das pontas removidos) desde a `1.3`. Só a correção de um pedágio antigo, gravado sem ela, pode omitir; depois de informada, não pode ser apagada. Na resposta, `praca` é `null` nos pedágios antigos |
 | `despesas-extras` | `descricao` (livre), `data`, `valor` | Nenhuma palavra é bloqueada |
 
 `POST` cria (`201`), `PUT /{id}` corrige (`200`), `DELETE /{id}` exclui
